@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Multiples, Diviseurs & Nombres Premiers — Seconde</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="page">
+
+<header>
+  <div class="chapter-tag">Seconde · Arithmétique · Multiples, diviseurs</div>
+  <h1>Multiples, Diviseurs &<br><span>Nombres Premiers</span></h1>
+  <p>Notations ℕ et ℤ · Multiples · Diviseurs · Parité · Primalité · Fractions irréductibles</p>
+</header>
+
+<nav>
+  <a href="#definitions">Définitions</a>
+  <a href="#parite">Parité</a>
+  <a href="#fractions">Fractions</a>
+  <a href="#demos">Démonstrations</a>
+  <a href="#premiers">Nombres premiers</a>
+  <a href="#algos">Algorithmes</a>
+  <a href="#qcm">QCM</a>
+  <a href="#contact">Contact</a>
+</nav>
+
+<main>
+
+<!-- ======================================================
+     01 — DÉFINITIONS
+     ====================================================== -->
+<section id="definitions">
+  <div class="section-header">
+    <span class="section-num">01</span>
+    <h2>Multiples et diviseurs</h2>
+  </div>
+
+  <div class="grid2">
+    <div class="card card-cyan">
+      <h3>Multiple</h3>
+      <p>\(b\) est un <strong>multiple</strong> de \(a\) (avec \(a \neq 0\)) s'il existe un entier \(k\) tel que :</p>
+      <p style="text-align:center; margin:0.75rem 0;">\[ b = k \times a \]</p>
+      <p>On dit aussi que \(a\) <strong>divise</strong> \(b\), noté \(a \mid b\).</p>
+    </div>
+    <div class="card card-amber">
+      <h3>Diviseur</h3>
+      <p>\(a\) est un <strong>diviseur</strong> de \(b\) si le reste de la division de \(b\) par \(a\) est nul :</p>
+      <p style="text-align:center; margin:0.75rem 0;">\[ a \mid b \iff b \mod a = 0 \]</p>
+      <p>Tout entier non nul admet un nombre fini de diviseurs.</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Notations ℕ et ℤ</h3>
+    <table>
+      <thead><tr><th>Ensemble</th><th>Notation</th><th>Éléments</th><th>Remarque</th></tr></thead>
+      <tbody>
+        <tr><td>Entiers naturels</td><td>\(\mathbb{N}\)</td><td>\(0, 1, 2, 3, \ldots\)</td><td>Positifs ou nuls</td></tr>
+        <tr><td>Entiers relatifs</td><td>\(\mathbb{Z}\)</td><td>\(\ldots, -2, -1, 0, 1, 2, \ldots\)</td><td>\(\mathbb{N} \subset \mathbb{Z}\)</td></tr>
+      </tbody>
+    </table>
+    <p style="margin-top:0.75rem; font-size:0.87rem; color:var(--muted);">En arithmétique élémentaire, on travaille principalement dans \(\mathbb{N}\) et \(\mathbb{Z}\).</p>
+  </div>
+
+  <!-- Interactive multiples grid -->
+  <div class="card">
+    <h3>Grille interactive — multiples</h3>
+    <p style="font-size:0.87rem; color:var(--muted); margin-bottom:0.5rem;">Visualise les multiples de \(a\) et \(b\) dans \(\{1, \ldots, 120\}\).</p>
+    <div class="controls">
+      <div class="ctrl-group"><label>a =</label><input type="number" id="mult-a" value="3" min="1" max="20" oninput="drawMultGrid()"></div>
+      <div class="ctrl-group"><label>b =</label><input type="number" id="mult-b" value="4" min="1" max="20" oninput="drawMultGrid()"></div>
+    </div>
+    <div id="mult-legend" style="display:flex; gap:0.75rem; margin-top:0.6rem; flex-wrap:wrap; font-size:0.78rem; font-family:'IBM Plex Mono',monospace;"></div>
+    <div id="mult-grid" class="mult-grid" style="margin-top:0.75rem;"></div>
+  </div>
+
+  <!-- Divisors tool -->
+  <div class="card">
+    <h3>Outil — Diviseurs d'un entier</h3>
+    <div class="controls">
+      <div class="ctrl-group"><label>n =</label><input type="number" id="div-n" value="36" min="1" max="9999" style="width:100px;"></div>
+      <button class="btn btn-primary" onclick="showDivisors()">Trouver les diviseurs</button>
+    </div>
+    <div id="div-tape" class="dividers-tape" style="margin-top:0.8rem;"></div>
+    <div id="div-result" class="result-box" style="margin-top:0.5rem;"></div>
+  </div>
+
+  <!-- Multiple checker -->
+  <div class="card">
+    <h3>Outil — \(a\) est-il multiple de \(b\) ?</h3>
+    <div class="controls">
+      <div class="ctrl-group"><label>a =</label><input type="number" id="mc-a" value="42" style="width:100px;"></div>
+      <div class="ctrl-group"><label>b =</label><input type="number" id="mc-b" value="7" style="width:100px;"></div>
+      <button class="btn btn-primary" onclick="checkMultiple()">Vérifier</button>
+    </div>
+    <div id="mc-result" class="result-box"></div>
+  </div>
+</section>
+
+<!-- ======================================================
+     02 — PARITÉ
+     ====================================================== -->
+<section id="parite">
+  <div class="section-header">
+    <span class="section-num">02</span>
+    <h2>Nombres pairs et impairs</h2>
+  </div>
+
+  <div class="grid2">
+    <div class="card card-cyan">
+      <h3>Nombre pair</h3>
+      <p>Un entier \(n\) est <strong>pair</strong> s'il est multiple de 2 :</p>
+      <p style="text-align:center; margin:0.5rem 0;">\[ n \text{ pair} \iff \exists\, k \in \mathbb{Z},\; n = 2k \]</p>
+      <p>Exemples : \(0, 2, 4, 6, -8, 100\)</p>
+    </div>
+    <div class="card card-amber">
+      <h3>Nombre impair</h3>
+      <p>Un entier \(n\) est <strong>impair</strong> s'il n'est pas multiple de 2 :</p>
+      <p style="text-align:center; margin:0.5rem 0;">\[ n \text{ impair} \iff \exists\, k \in \mathbb{Z},\; n = 2k+1 \]</p>
+      <p>Exemples : \(1, 3, 5, -7, 99\)</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Propriétés de la parité</h3>
+    <table>
+      <thead><tr><th>Opération</th><th>Résultat</th><th>Exemple</th></tr></thead>
+      <tbody>
+        <tr><td>pair + pair</td><td style="color:var(--cyan)">pair</td><td>\(4 + 6 = 10\)</td></tr>
+        <tr><td>impair + impair</td><td style="color:var(--cyan)">pair</td><td>\(3 + 5 = 8\)</td></tr>
+        <tr><td>pair + impair</td><td style="color:var(--amber)">impair</td><td>\(4 + 3 = 7\)</td></tr>
+        <tr><td>pair × pair</td><td style="color:var(--cyan)">pair</td><td>\(4 \times 6 = 24\)</td></tr>
+        <tr><td>pair × impair</td><td style="color:var(--cyan)">pair</td><td>\(4 \times 3 = 12\)</td></tr>
+        <tr><td>impair × impair</td><td style="color:var(--amber)">impair</td><td>\(3 \times 5 = 15\)</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <h3>Outil — Tester la parité</h3>
+    <div class="controls">
+      <div class="ctrl-group"><label>n =</label><input type="number" id="parity-n" value="17" style="width:100px;"></div>
+      <button class="btn btn-primary" onclick="checkParity()">Tester</button>
+    </div>
+    <div id="parity-result" class="result-box"></div>
+  </div>
+</section>
+
+<!-- ======================================================
+     03 — FRACTIONS IRRÉDUCTIBLES
+     ====================================================== -->
+<section id="fractions">
+  <div class="section-header">
+    <span class="section-num">03</span>
+    <h2>Fractions irréductibles</h2>
+  </div>
+
+  <div class="card card-cyan">
+    <h3>Définition</h3>
+    <p>Une fraction \(\dfrac{p}{q}\) est <strong>irréductible</strong> si \(\gcd(p, q) = 1\), c'est-à-dire si \(p\) et \(q\) sont <strong>premiers entre eux</strong> (leur seul diviseur commun est 1).</p>
+    <p style="margin-top:0.6rem;">Pour réduire une fraction : diviser numérateur et dénominateur par leur \(\pgcd\).</p>
+  </div>
+
+  <div class="card card-violet">
+    <h3>Algorithme d'Euclide — PGCD</h3>
+    <p>Pour calculer \(\pgcd(a, b)\) avec \(a \geq b > 0\) :</p>
+    <ul style="margin-top:0.5rem;">
+      <li>Diviser \(a\) par \(b\) : \(a = bq + r\)</li>
+      <li>Remplacer \(a\) par \(b\), et \(b\) par \(r\)</li>
+      <li>Répéter jusqu'à \(r = 0\) ; le dernier diviseur non nul est le \(\pgcd\)</li>
+    </ul>
+  </div>
+
+  <!-- Fraction reducer -->
+  <div class="card">
+    <h3>Outil — Réduire une fraction</h3>
+    <div class="controls">
+      <div class="ctrl-group"><label>p =</label><input type="number" id="frac-p" value="36" style="width:90px;"></div>
+      <div class="ctrl-group"><label>q =</label><input type="number" id="frac-q" value="48" style="width:90px;"></div>
+      <button class="btn btn-primary" onclick="reduceFraction()">Réduire</button>
+    </div>
+    <div id="frac-display"></div>
+    <div id="euclid-steps" class="euclid-steps" style="margin-top:0.75rem; padding:0.75rem; background:var(--bg); border:1px solid var(--border); border-radius:3px; display:none;"></div>
+  </div>
+
+  <!-- PGCD finder -->
+  <div class="card">
+    <h3>Outil — PGCD de deux entiers</h3>
+    <div class="controls">
+      <div class="ctrl-group"><label>a =</label><input type="number" id="gcd-a" value="84" style="width:90px;"></div>
+      <div class="ctrl-group"><label>b =</label><input type="number" id="gcd-b" value="60" style="width:90px;"></div>
+      <button class="btn btn-primary" onclick="computeGCD()">Calculer</button>
+    </div>
+    <div id="gcd-result" class="result-box"></div>
+  </div>
+</section>
+
+<!-- ======================================================
+     04 — DÉMONSTRATIONS
+     ====================================================== -->
+<section id="demos">
+  <div class="section-header">
+    <span class="section-num">04</span>
+    <h2>Démonstrations</h2>
+  </div>
+
+  <!-- Démo 1 : somme de deux multiples -->
+  <div class="proof">
+    <div class="proof-label">Démonstration — Programme officiel</div>
+    <button class="proof-toggle" onclick="toggleProof('proof1', this)">
+      <span class="arr">▶</span>
+      <span>La somme de deux multiples de \(a\) est multiple de \(a\)</span>
+    </button>
+    <div class="proof-body" id="proof1">
+      <p><strong>Théorème :</strong> Pour \(a \in \mathbb{Z}\) fixé, si \(m\) et \(n\) sont deux multiples de \(a\), alors \(m + n\) est multiple de \(a\).</p>
+      <p>
+        Soient \(m\) et \(n\) deux multiples de \(a\). Par définition, il existe \(k, \ell \in \mathbb{Z}\) tels que :
+        \[ m = ka \quad \text{et} \quad n = \ell a \]
+      </p>
+      <p>
+        Alors :
+        \[ m + n = ka + \ell a = (k + \ell)\,a \]
+      </p>
+      <p>
+        Comme \(k + \ell \in \mathbb{Z}\), on conclut que \(m + n\) est bien un multiple de \(a\).
+      </p>
+      <p class="qed">∎</p>
+    </div>
+  </div>
+
+  <!-- Démo 2 : carré d'un impair -->
+  <div class="proof">
+    <div class="proof-label">Démonstration — Programme officiel</div>
+    <button class="proof-toggle" onclick="toggleProof('proof2', this)">
+      <span class="arr">▶</span>
+      <span>Le carré d'un nombre impair est impair</span>
+    </button>
+    <div class="proof-body" id="proof2">
+      <p><strong>Théorème :</strong> Si \(n\) est un entier impair, alors \(n^2\) est impair.</p>
+      <p>
+        Soit \(n\) un entier impair. Par définition, il existe \(k \in \mathbb{Z}\) tel que :
+        \[ n = 2k + 1 \]
+      </p>
+      <p>
+        Calculons \(n^2\) :
+        \[ n^2 = (2k+1)^2 = 4k^2 + 4k + 1 = 2(2k^2 + 2k) + 1 \]
+      </p>
+      <p>
+        Posons \(\ell = 2k^2 + 2k \in \mathbb{Z}\). Alors \(n^2 = 2\ell + 1\), ce qui est bien la forme d'un entier impair.
+      </p>
+      <p class="qed">∎</p>
+    </div>
+  </div>
+
+  <!-- Interactive demonstration explorer -->
+  <div class="card">
+    <h3>Vérification numérique interactive</h3>
+    <p style="font-size:0.87rem; color:var(--muted); margin-bottom:0.75rem;">Vérifie les deux propriétés sur des exemples numériques.</p>
+    <div class="controls" style="margin-top:0;">
+      <div class="ctrl-group"><label>a =</label><input type="number" id="demo-a" value="5" style="width:80px;"></div>
+      <div class="ctrl-group"><label>m =</label><input type="number" id="demo-m" value="15" style="width:80px;"></div>
+      <div class="ctrl-group"><label>n =</label><input type="number" id="demo-n" value="25" style="width:80px;"></div>
+      <button class="btn btn-primary" onclick="demoMultiples()">Vérifier propriété 1</button>
+    </div>
+    <div id="demo-mult-result" class="result-box" style="margin-top:0.6rem;"></div>
+    <div class="controls" style="margin-top:0.75rem;">
+      <div class="ctrl-group"><label>n impair =</label><input type="number" id="demo-odd" value="7" style="width:80px;"></div>
+      <button class="btn btn-primary" onclick="demoOdd()">Vérifier propriété 2</button>
+    </div>
+    <div id="demo-odd-result" class="result-box" style="margin-top:0.6rem;"></div>
+  </div>
+</section>
+
+<!-- ======================================================
+     05 — NOMBRES PREMIERS
+     ====================================================== -->
+<section id="premiers">
+  <div class="section-header">
+    <span class="section-num">05</span>
+    <h2>Nombres premiers</h2>
+  </div>
+
+  <div class="card card-cyan">
+    <h3>Définition</h3>
+    <p>Un entier \(p \geq 2\) est <strong>premier</strong> s'il admet exactement deux diviseurs distincts : \(1\) et \(p\) lui-même.</p>
+    <p style="margin-top:0.5rem;">Les premiers nombres premiers : \(2, 3, 5, 7, 11, 13, 17, 19, 23, 29, \ldots\)</p>
+    <p style="margin-top:0.5rem; font-size:0.87rem; color:var(--muted);">Attention : \(1\) n'est <strong>pas</strong> premier (un seul diviseur). \(2\) est le seul premier pair.</p>
+  </div>
+
+  <!-- Sieve of Eratosthenes -->
+  <div class="card">
+    <h3>Crible d'Ératosthène</h3>
+    <p style="font-size:0.87rem; color:var(--muted); margin-bottom:0.75rem;">Méthode pour trouver tous les premiers jusqu'à un entier donné. Les cases <span style="color:var(--cyan)">cyan</span> sont les premiers, les cases barrées sont composées.</p>
+    <div class="controls" style="margin-top:0;">
+      <div class="ctrl-group"><label>Jusqu'à</label>
+        <select id="sieve-max">
+          <option value="50">50</option>
+          <option value="100" selected>100</option>
+          <option value="150">150</option>
+          <option value="200">200</option>
+        </select>
+      </div>
+      <button class="btn btn-primary" onclick="runSieve()">Lancer le crible</button>
+      <button class="btn" onclick="resetSieve()">Réinitialiser</button>
+    </div>
+    <div id="sieve-grid" class="sieve-grid" style="margin-top:1rem;"></div>
+    <div id="sieve-result" class="result-box" style="margin-top:0.75rem;"></div>
+  </div>
+
+  <!-- Primality tester -->
+  <div class="card">
+    <h3>Outil — Tester la primalité</h3>
+    <div class="controls">
+      <div class="ctrl-group"><label>n =</label><input type="number" id="prime-n" value="97" style="width:110px;"></div>
+      <button class="btn btn-primary" onclick="testPrime()">Tester</button>
+    </div>
+    <div id="prime-result" class="result-box"></div>
+    <div id="prime-factors" style="margin-top:0.5rem;"></div>
+  </div>
+
+  <!-- Prime factorization -->
+  <div class="card">
+    <h3>Outil — Décomposition en facteurs premiers</h3>
+    <div class="controls">
+      <div class="ctrl-group"><label>n =</label><input type="number" id="factor-n" value="360" min="2" max="99999" style="width:110px;"></div>
+      <button class="btn btn-primary" onclick="factorize()">Décomposer</button>
+    </div>
+    <div id="factor-result" class="result-box"></div>
+  </div>
+</section>
+
+<!-- ======================================================
+     06 — ALGORITHMES
+     ====================================================== -->
+<section id="algos">
+  <div class="section-header">
+    <span class="section-num">06</span>
+    <h2>Algorithmes</h2>
+  </div>
+
+  <!-- Algo 1: a multiple de b? -->
+  <div class="card">
+    <h3>Algorithme 1 — \(a\) est-il multiple de \(b\) ?</h3>
+    <div class="controls">
+      <div class="ctrl-group"><label>a =</label><input type="number" id="algo1-a" value="91" style="width:100px;"></div>
+      <div class="ctrl-group"><label>b =</label><input type="number" id="algo1-b" value="7" style="width:100px;"></div>
+      <button class="btn btn-primary" onclick="algo1()">Exécuter</button>
+    </div>
+    <div id="algo1-result" class="result-box"></div>
+    <pre style="margin-top:0.75rem; font-family:'IBM Plex Mono',monospace; font-size:0.78rem; line-height:1.9; background:var(--bg); border:1px solid var(--border); border-radius:3px; padding:0.75rem; color:#c4cedf; white-space:pre-wrap;"><span style="color:var(--cyan)">Entrée</span> : a, b entiers naturels (b ≠ 0)
+r ← a mod b
+<span style="color:var(--cyan)">Si</span> r = 0 <span style="color:var(--cyan)">Alors</span>
+    <span style="color:var(--green)">Afficher</span> "a est multiple de b"
+<span style="color:var(--cyan)">Sinon</span>
+    <span style="color:var(--green)">Afficher</span> "a n'est pas multiple de b"
+<span style="color:var(--cyan)">Fin si</span></pre>
+  </div>
+
+  <!-- Algo 2: plus grand multiple de a ≤ b -->
+  <div class="card">
+    <h3>Algorithme 2 — Plus grand multiple de \(a\) inférieur ou égal à \(b\)</h3>
+    <div class="controls">
+      <div class="ctrl-group"><label>a =</label><input type="number" id="algo2-a" value="7" min="1" style="width:90px;"></div>
+      <div class="ctrl-group"><label>b =</label><input type="number" id="algo2-b" value="100" style="width:90px;"></div>
+      <button class="btn btn-primary" onclick="algo2()">Exécuter</button>
+    </div>
+    <div id="algo2-cells" class="algo-cells" style="margin-top:0.75rem;"></div>
+    <div id="algo2-result" class="result-box" style="margin-top:0.5rem;"></div>
+    <pre style="margin-top:0.75rem; font-family:'IBM Plex Mono',monospace; font-size:0.78rem; line-height:1.9; background:var(--bg); border:1px solid var(--border); border-radius:3px; padding:0.75rem; color:#c4cedf; white-space:pre-wrap;"><span style="color:var(--cyan)">Entrée</span> : a, b entiers naturels (a ≥ 1)
+q ← b div a          <span style="color:var(--muted)">// quotient entier</span>
+m ← q × a
+<span style="color:var(--green)">Afficher</span> m          <span style="color:var(--muted)">// plus grand multiple de a ≤ b</span></pre>
+  </div>
+
+  <!-- Algo 3: tester primalité -->
+  <div class="card">
+    <h3>Algorithme 3 — Tester si un entier est premier</h3>
+    <div class="controls">
+      <div class="ctrl-group"><label>n =</label><input type="number" id="algo3-n" value="127" style="width:110px;"></div>
+      <button class="btn btn-primary" onclick="algo3Animated()">Exécuter (animé)</button>
+      <button class="btn" onclick="resetAlgo3()">Réinitialiser</button>
+    </div>
+    <div id="algo3-cells" class="algo-cells" style="margin-top:0.75rem;"></div>
+    <div id="algo3-result" class="result-box" style="margin-top:0.5rem;"></div>
+    <pre style="margin-top:0.75rem; font-family:'IBM Plex Mono',monospace; font-size:0.78rem; line-height:1.9; background:var(--bg); border:1px solid var(--border); border-radius:3px; padding:0.75rem; color:#c4cedf; white-space:pre-wrap;"><span style="color:var(--cyan)">Entrée</span> : n entier naturel (n ≥ 2)
+d ← 2
+<span style="color:var(--cyan)">Tant que</span> d × d ≤ n <span style="color:var(--cyan)">et</span> n mod d ≠ 0 <span style="color:var(--cyan)">faire</span>
+    d ← d + 1
+<span style="color:var(--cyan)">Fin tant que</span>
+<span style="color:var(--cyan)">Si</span> d × d > n <span style="color:var(--cyan)">Alors</span>
+    <span style="color:var(--green)">Afficher</span> "n est premier"
+<span style="color:var(--cyan)">Sinon</span>
+    <span style="color:var(--green)">Afficher</span> "n n'est pas premier, divisible par d"
+<span style="color:var(--cyan)">Fin si</span></pre>
+  </div>
+</section>
+
+<!-- ======================================================
+     07 — QCM
+     ====================================================== -->
+<section id="qcm">
+  <div class="section-header">
+    <span class="section-num">07</span>
+    <h2>QCM interactif</h2>
+  </div>
+
+  <div id="chrono-bar" class="chrono-bar hidden">
+    <span style="color:var(--cyan)">⏱</span>
+    <span class="chrono-display" id="chrono-display">00:00</span>
+    <button class="chrono-btn" id="chrono-pause-btn" onclick="toggleChrono()">Pause</button>
+    <button class="chrono-btn" onclick="resetChrono()">↺ Remise à zéro</button>
+  </div>
+
+  <div class="qcm-header">
+    <div class="qcm-score" id="qcm-score">0 / 0</div>
+    <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+      <button class="btn" id="chrono-toggle-btn" onclick="toggleChronoVisibility()">⏱ Afficher chronomètre</button>
+      <button class="btn btn-primary" onclick="generateQCM()">Nouveau QCM ↻</button>
+    </div>
+  </div>
+  <div id="qcm-container"></div>
+</section>
+
+<section id="contact" >
+  <div class="section-header">
+    <span class="section-num">08</span>
+    <h2>Prendre rendez-vous</h2>
+  </div>
+
+  <div class="grid2" style="gap:1.25rem; margin-bottom:1.25rem;">
+
+    <a href="https://docs.google.com/forms/d/e/1FAIpQLSfiOvJG1wicFQY8EQufqy5YxGgTPSFPxdyb-OAtk95SUGxWFA/viewform"
+       target="_blank" rel="noopener" style="text-decoration:none; display:block;">
+      <div class="card" style="height:100%; border-left:3px solid var(--slate); cursor:pointer; transition:box-shadow 0.2s, transform 0.2s;"
+           onmouseover="this.style.boxShadow='0 4px 16px rgba(61,90,128,0.15)';this.style.transform='translateY(-2px)'"
+           onmouseout="this.style.boxShadow='';this.style.transform=''">
+        <div style="font-size:1.5rem; margin-bottom:0.6rem;">📋</div>
+        <h3>Formulaire de retour</h3>
+        <p style="color:#666; font-size:0.86rem; margin-bottom:1rem;">Avis, erreur signalée ou question.</p>
+        <div style="text-align:center; margin:0.5rem 0 0.75rem;">
+          <img src="https://api.qrserver.com/v1/create-qr-code/?size=120x120&color=3d5a80&bgcolor=faf7f2&data=https%3A%2F%2Fdocs.google.com%2Fforms%2Fd%2Fe%2F1FAIpQLSfiOvJG1wicFQY8EQufqy5YxGgTPSFPxdyb-OAtk95SUGxWFA%2Fviewform"
+               alt="QR Formulaire" style="border-radius:2px; border:1px solid var(--mist);">
+        </div>
+        <div style="font-family:'DM Mono',monospace; font-size:0.74rem; color:var(--slate); letter-spacing:0.06em;">Google Forms ↗</div>
+      </div>
+    </a>
+
+    <a href="https://calendly.com/didaskalosmanthanon/30min"
+       target="_blank" rel="noopener" style="text-decoration:none; display:block;">
+      <div class="card" style="height:100%; border-left:3px solid var(--sage); cursor:pointer; transition:box-shadow 0.2s, transform 0.2s;"
+           onmouseover="this.style.boxShadow='0 4px 16px rgba(74,124,89,0.15)';this.style.transform='translateY(-2px)'"
+           onmouseout="this.style.boxShadow='';this.style.transform=''">
+        <div style="font-size:1.5rem; margin-bottom:0.6rem;">🎓</div>
+        <h3>Élèves — 30 min</h3>
+        <p style="color:#666; font-size:0.86rem; margin-bottom:1rem;">Créneau individuel de soutien.</p>
+        <div style="text-align:center; margin:0.5rem 0 0.75rem;">
+          <img src="https://api.qrserver.com/v1/create-qr-code/?size=120x120&color=4a7c59&bgcolor=faf7f2&data=https%3A%2F%2Fcalendly.com%2Fdidaskalosmanthanon%2F30min"
+               alt="QR Élèves" style="border-radius:2px; border:1px solid var(--mist);">
+        </div>
+        <div style="font-family:'DM Mono',monospace; font-size:0.74rem; color:var(--sage); letter-spacing:0.06em;">Calendly ↗</div>
+      </div>
+    </a>
+
+    <a href="https://calendly.com/didaskalosmanthanon/appel-pro-formation-ou-collaboration-45-min"
+       target="_blank" rel="noopener" style="text-decoration:none; display:block;">
+      <div class="card" style="height:100%; border-left:3px solid var(--gold); cursor:pointer; transition:box-shadow 0.2s, transform 0.2s;"
+           onmouseover="this.style.boxShadow='0 4px 16px rgba(184,134,11,0.15)';this.style.transform='translateY(-2px)'"
+           onmouseout="this.style.boxShadow='';this.style.transform=''">
+        <div style="font-size:1.5rem; margin-bottom:0.6rem;">🏫</div>
+        <h3>Professeurs — 45 min</h3>
+        <p style="color:#666; font-size:0.86rem; margin-bottom:1rem;">Formation, collaboration pédagogique.</p>
+        <div style="text-align:center; margin:0.5rem 0 0.75rem;">
+          <img src="https://api.qrserver.com/v1/create-qr-code/?size=120x120&color=b8860b&bgcolor=faf7f2&data=https%3A%2F%2Fcalendly.com%2Fdidaskalosmanthanon%2Fappel-pro-formation-ou-collaboration-45-min"
+               alt="QR Professeurs" style="border-radius:2px; border:1px solid var(--mist);">
+        </div>
+        <div style="font-family:'DM Mono',monospace; font-size:0.74rem; color:var(--gold); letter-spacing:0.06em;">Calendly ↗</div>
+      </div>
+    </a>
+
+    <a href="https://calendly.com/didaskalosmanthanon/point-parents-presentation-de-l-outil-15-min"
+       target="_blank" rel="noopener" style="text-decoration:none; display:block;">
+      <div class="card" style="height:100%; border-left:3px solid var(--rust); cursor:pointer; transition:box-shadow 0.2s, transform 0.2s;"
+           onmouseover="this.style.boxShadow='0 4px 16px rgba(192,57,43,0.15)';this.style.transform='translateY(-2px)'"
+           onmouseout="this.style.boxShadow='';this.style.transform=''">
+        <div style="font-size:1.5rem; margin-bottom:0.6rem;">👨‍👩‍👧</div>
+        <h3>Parents — 15 min</h3>
+        <p style="color:#666; font-size:0.86rem; margin-bottom:1rem;">Présentation de l'outil &amp; suivi.</p>
+        <div style="text-align:center; margin:0.5rem 0 0.75rem;">
+          <img src="https://api.qrserver.com/v1/create-qr-code/?size=120x120&color=c0392b&bgcolor=faf7f2&data=https%3A%2F%2Fcalendly.com%2Fdidaskalosmanthanon%2Fpoint-parents-presentation-de-l-outil-15-min"
+               alt="QR Parents" style="border-radius:2px; border:1px solid var(--mist);">
+        </div>
+        <div style="font-family:'DM Mono',monospace; font-size:0.74rem; color:var(--rust); letter-spacing:0.06em;">Calendly ↗</div>
+      </div>
+    </a>
+
+  </div>
+
+  <p style="font-size:0.78rem; color:#888; font-family:'DM Mono',monospace; text-align:center; letter-spacing:0.04em;">
+    Scannez le QR code ou cliquez sur la carte pour ouvrir le lien.
+  </p>
+</section>
+
+
+</main>
+
+<footer>Seconde · Multiples, diviseurs, nombres premiers · <a href="https://eduscol.education.fr/document/24553/download" target="_blank" rel="noopener noreferrer">Conforme au programme officiel Éduscol</a> — </footer>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
